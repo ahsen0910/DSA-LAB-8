@@ -1,0 +1,1183 @@
+Q1...
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct TokenNode {
+    int token;
+    TokenNode* left;
+    TokenNode* right;
+
+    TokenNode(int t) : token(t), left(nullptr), right(nullptr) {}
+};
+
+class ClinicDesk {
+private:
+    TokenNode* root;
+
+    TokenNode* insertNode(TokenNode* node, int token, bool& inserted) {
+        if (node == nullptr) {
+            inserted = true;
+            return new TokenNode(token);
+        }
+        if (token < node->token) {
+            node->left = insertNode(node->left, token, inserted);
+        } else if (token > node->token) {
+            node->right = insertNode(node->right, token, inserted);
+        } else {
+            inserted = false;
+        }
+        return node;
+    }
+
+    void printInOrder(TokenNode* node) const {
+        if (node == nullptr) return;
+        printInOrder(node->left);
+        cout << node->token << " ";
+        printInOrder(node->right);
+    }
+
+    void buildBackupPreOrder(TokenNode* node, int arr[], int& idx) const {
+        if (node == nullptr) return;
+        arr[idx++] = node->token;
+        buildBackupPreOrder(node->left, arr, idx);
+        buildBackupPreOrder(node->right, arr, idx);
+    }
+
+    bool sameStructureAndValues(TokenNode* a, TokenNode* b) const {
+        if (a == nullptr && b == nullptr) return true;
+        if (a == nullptr || b == nullptr) return false;
+        if (a->token != b->token) return false;
+        return sameStructureAndValues(a->left, b->left) &&
+               sameStructureAndValues(a->right, b->right);
+    }
+
+    void destroyTree(TokenNode* node) {
+        if (node == nullptr) return;
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    ClinicDesk() : root(nullptr) {}
+
+    ~ClinicDesk() {
+        destroyTree(root);
+    }
+
+    void addToken(int token) {
+        bool inserted = false;
+        root = insertNode(root, token, inserted);
+        if (!inserted) {
+            cout << "Already issued: " << token << "\n";
+        }
+    }
+
+    void printCallingList() const {
+        cout << "Calling list: ";
+        printInOrder(root);
+        cout << "\n";
+    }
+
+    int makeBackup(int backupArr[]) const {
+        int count = 0;
+        buildBackupPreOrder(root, backupArr, count);
+        return count;
+    }
+
+    bool verifyBackup(const int backupArr[], int count) const {
+        ClinicDesk copyTree;
+        for (int i = 0; i < count; ++i) {
+            bool dummy = false;
+            copyTree.root = copyTree.insertNode(copyTree.root, backupArr[i], dummy);
+        }
+        return sameStructureAndValues(root, copyTree.root);
+    }
+};
+
+int main() {
+    ClinicDesk desk;
+    int incoming[9] = {50, 30, 70, 20, 40, 60, 80, 30, 65};
+    for (int i = 0; i < 9; ++i) {
+        desk.addToken(incoming[i]);
+    }
+
+    desk.printCallingList();
+
+    int backup[20];
+    int backupCount = desk.makeBackup(backup);
+    cout << "Backup list: ";
+    for (int i = 0; i < backupCount; ++i) {
+        cout << backup[i] << " ";
+    }
+    cout << "\n";
+
+    if (desk.verifyBackup(backup, backupCount)) {
+        cout << "Backup is safe\n";
+    } else {
+        cout << "Backup is wrong\n";
+    }
+    return 0;
+}
+
+Q2..
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct SeatNode {
+    int roll;
+    SeatNode* left;
+    SeatNode* right;
+
+    SeatNode(int r) : roll(r), left(nullptr), right(nullptr) {}
+};
+
+class ExamSeating {
+private:
+    SeatNode* root;
+
+    SeatNode* insertNode(SeatNode* node, int roll) {
+        if (node == nullptr) return new SeatNode(roll);
+        if (roll < node->roll) node->left = insertNode(node->left, roll);
+        else if (roll > node->roll) node->right = insertNode(node->right, roll);
+        return node;
+    }
+
+    void destroyTree(SeatNode* node) {
+        if (node == nullptr) return;
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    ExamSeating() : root(nullptr) {}
+
+    ~ExamSeating() {
+        destroyTree(root);
+    }
+
+    void insertRoll(int roll) {
+        root = insertNode(root, roll);
+    }
+
+    void findSeat(int target) const {
+        SeatNode* curr = root;
+        int compared = 0;
+        bool hasSmaller = false;
+        int nearestSmaller = 0;
+        bool hasBigger = false;
+        int nearestBigger = 0;
+
+        while (curr != nullptr) {
+            ++compared;
+            if (target == curr->roll) {
+                cout << target << ": Found, " << compared << " compared.\n";
+                return;
+            }
+            if (target < curr->roll) {
+                hasBigger = true;
+                nearestBigger = curr->roll;
+                curr = curr->left;
+            } else {
+                hasSmaller = true;
+                nearestSmaller = curr->roll;
+                curr = curr->right;
+            }
+        }
+
+        cout << target << ": Not found, " << compared << " compared, smaller ";
+        if (hasSmaller) cout << nearestSmaller;
+        else cout << "None";
+        cout << ", bigger ";
+        if (hasBigger) cout << nearestBigger;
+        else cout << "None";
+        cout << ".\n";
+    }
+};
+
+int main() {
+    ExamSeating seating;
+    int rolls[9] = {45, 20, 60, 10, 30, 50, 70, 25, 35};
+    for (int i = 0; i < 9; ++i) {
+        seating.insertRoll(rolls[i]);
+    }
+
+    int queries[4] = {35, 55, 5, 70};
+    for (int i = 0; i < 4; ++i) {
+        seating.findSeat(queries[i]);
+    }
+    return 0;
+}
+
+Q3..
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct CodeNode {
+    int code;
+    CodeNode* left;
+    CodeNode* right;
+
+    CodeNode(int c) : code(c), left(nullptr), right(nullptr) {}
+};
+
+class WarehouseTree {
+private:
+    CodeNode* root;
+    int noneCount;
+    int oneCount;
+    int twoCount;
+
+    CodeNode* insertNode(CodeNode* node, int code) {
+        if (node == nullptr) return new CodeNode(code);
+        if (code < node->code) node->left = insertNode(node->left, code);
+        else if (code > node->code) node->right = insertNode(node->right, code);
+        return node;
+    }
+
+    CodeNode* minNode(CodeNode* node) const {
+        CodeNode* curr = node;
+        while (curr != nullptr && curr->left != nullptr) {
+            curr = curr->left;
+        }
+        return curr;
+    }
+
+    CodeNode* removeNode(CodeNode* node, int code, bool& found) {
+        if (node == nullptr) return nullptr;
+
+        if (code < node->code) {
+            node->left = removeNode(node->left, code, found);
+            return node;
+        }
+        if (code > node->code) {
+            node->right = removeNode(node->right, code, found);
+            return node;
+        }
+
+        found = true;
+        if (node->left == nullptr && node->right == nullptr) {
+            cout << code << " no sub-branch\n";
+            ++noneCount;
+            delete node;
+            return nullptr;
+        }
+        if (node->left == nullptr || node->right == nullptr) {
+            cout << code << " one sub-branch\n";
+            ++oneCount;
+            CodeNode* child = (node->left != nullptr) ? node->left : node->right;
+            delete node;
+            return child;
+        }
+
+        CodeNode* succ = minNode(node->right);
+        int succCode = succ->code;
+        cout << code << " two sub-branches, replaced by " << succCode << "\n";
+        ++twoCount;
+        node->code = succCode;
+        bool dummy = false;
+        node->right = removeNode(node->right, succCode, dummy);
+        return node;
+    }
+
+    void printPreOrder(CodeNode* node) const {
+        if (node == nullptr) return;
+        cout << node->code << " ";
+        printPreOrder(node->left);
+        printPreOrder(node->right);
+    }
+
+    int height(CodeNode* node) const {
+        if (node == nullptr) return -1;
+        int lh = height(node->left);
+        int rh = height(node->right);
+        return 1 + (lh > rh ? lh : rh);
+    }
+
+    void destroyTree(CodeNode* node) {
+        if (node == nullptr) return;
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    WarehouseTree() : root(nullptr), noneCount(0), oneCount(0), twoCount(0) {}
+
+    ~WarehouseTree() {
+        destroyTree(root);
+    }
+
+    void insertCode(int code) {
+        root = insertNode(root, code);
+    }
+
+    void deleteCode(int code) {
+        bool found = false;
+        root = removeNode(root, code, found);
+        if (!found) {
+            cout << code << " Code not found\n";
+        }
+    }
+
+    void printSummary() const {
+        cout << "Remaining: ";
+        printPreOrder(root);
+        cout << "\n";
+        cout << "Height " << height(root) << "\n";
+        cout << "Kinds: none " << noneCount << ", one " << oneCount << ", two " << twoCount << "\n";
+    }
+};
+
+int main() {
+    WarehouseTree tree;
+    int codes[10] = {50, 30, 70, 20, 40, 60, 80, 35, 45, 65};
+    for (int i = 0; i < 10; ++i) {
+        tree.insertCode(codes[i]);
+    }
+
+    int toRemove[5] = {20, 70, 30, 50, 99};
+    for (int i = 0; i < 5; ++i) {
+        tree.deleteCode(toRemove[i]);
+    }
+
+    tree.printSummary();
+    return 0;
+}
+
+Q4..
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct EmpNode {
+    int id;
+    EmpNode* left;
+    EmpNode* right;
+
+    EmpNode(int i) : id(i), left(nullptr), right(nullptr) {}
+};
+
+class CompanyChart {
+private:
+    EmpNode* root;
+
+    EmpNode* findNode(EmpNode* node, int id) const {
+        if (node == nullptr) return nullptr;
+        if (node->id == id) return node;
+        EmpNode* l = findNode(node->left, id);
+        if (l != nullptr) return l;
+        return findNode(node->right, id);
+    }
+
+    int maxDepth(EmpNode* node) const {
+        if (node == nullptr) return -1;
+        int l = maxDepth(node->left);
+        int r = maxDepth(node->right);
+        return 1 + (l > r ? l : r);
+    }
+
+    void printAtLevel(EmpNode* node, int targetLevel, int currentLevel) const {
+        if (node == nullptr) return;
+        if (currentLevel == targetLevel) {
+            cout << node->id << " ";
+            return;
+        }
+        printAtLevel(node->left, targetLevel, currentLevel + 1);
+        printAtLevel(node->right, targetLevel, currentLevel + 1);
+    }
+
+    void printLeaves(EmpNode* node) const {
+        if (node == nullptr) return;
+        if (node->left == nullptr && node->right == nullptr) {
+            cout << node->id << " ";
+            return;
+        }
+        printLeaves(node->left);
+        printLeaves(node->right);
+    }
+
+    bool findChainAndColleague(EmpNode* curr, EmpNode* parent, int target,
+                                int chain[], int depth, int& chainLen,
+                                bool& hasColleague, int& colleagueId) const {
+        if (curr == nullptr) return false;
+        chain[depth] = curr->id;
+        if (curr->id == target) {
+            chainLen = depth + 1;
+            if (parent == nullptr) {
+                hasColleague = false;
+            } else if (parent->left == curr && parent->right != nullptr) {
+                hasColleague = true;
+                colleagueId = parent->right->id;
+            } else if (parent->right == curr && parent->left != nullptr) {
+                hasColleague = true;
+                colleagueId = parent->left->id;
+            } else {
+                hasColleague = false;
+            }
+            return true;
+        }
+        if (findChainAndColleague(curr->left, curr, target, chain, depth + 1,
+                                   chainLen, hasColleague, colleagueId)) {
+            return true;
+        }
+        return findChainAndColleague(curr->right, curr, target, chain, depth + 1,
+                                      chainLen, hasColleague, colleagueId);
+    }
+
+    void destroyTree(EmpNode* node) {
+        if (node == nullptr) return;
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    CompanyChart() : root(nullptr) {}
+
+    ~CompanyChart() {
+        destroyTree(root);
+    }
+
+    void addReport(int managerId, int empId, char side) {
+        if (root == nullptr) {
+            root = new EmpNode(managerId);
+        }
+        EmpNode* mgr = findNode(root, managerId);
+        if (mgr == nullptr) {
+            mgr = new EmpNode(managerId);
+        }
+        EmpNode* child = findNode(root, empId);
+        if (child == nullptr) {
+            child = new EmpNode(empId);
+        }
+        if (side == 'L' || side == 'l') mgr->left = child;
+        else if (side == 'R' || side == 'r') mgr->right = child;
+    }
+
+    void printLevelsAndHeight() const {
+        int h = maxDepth(root);
+        for (int lvl = 0; lvl <= h; ++lvl) {
+            cout << "Level " << lvl << ": ";
+            printAtLevel(root, lvl, 0);
+            cout << "\n";
+        }
+        cout << "Height " << h << "\n";
+    }
+
+    void printNoReports() const {
+        cout << "No one under them: ";
+        printLeaves(root);
+        cout << "\n";
+    }
+
+    void printEmployeeInfo(int empId) const {
+        int chain[50];
+        int chainLen = 0;
+        bool hasColleague = false;
+        int colleagueId = 0;
+        if (findChainAndColleague(root, nullptr, empId, chain, 0,
+                                  chainLen, hasColleague, colleagueId)) {
+            cout << "For " << empId << ": chain ";
+            for (int i = 0; i < chainLen; ++i) {
+                cout << chain[i] << " ";
+            }
+            cout << ", colleague ";
+            if (hasColleague) cout << colleagueId << "\n";
+            else cout << "None\n";
+        }
+    }
+};
+
+int main() {
+    CompanyChart chart;
+    int mgr[9] = {1, 1, 2, 2, 3, 5, 6, 6, 8};
+    int emp[9] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
+    char side[9] = {'L', 'R', 'L', 'R', 'R', 'L', 'L', 'R', 'L'};
+
+    for (int i = 0; i < 9; ++i) {
+        chart.addReport(mgr[i], emp[i], side[i]);
+    }
+
+    chart.printLevelsAndHeight();
+    chart.printNoReports();
+    chart.printEmployeeInfo(10);
+    chart.printEmployeeInfo(5);
+    return 0;
+}
+
+Q5..
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct CaveRoom {
+    int id;
+    int coins;
+    CaveRoom* left;
+    CaveRoom* right;
+
+    CaveRoom(int i, int c) : id(i), coins(c), left(nullptr), right(nullptr) {}
+};
+
+class TreasureCave {
+private:
+    CaveRoom* rooms[11];
+    CaveRoom* root;
+    int routeCount;
+    bool hasBest;
+    int bestCoins;
+    int bestPath[50];
+    int bestLen;
+
+    void explore(CaveRoom* node, int path[], int depth, int sum) {
+        if (node == nullptr) return;
+        path[depth] = node->id;
+        int newSum = sum + node->coins;
+
+        if (node->left == nullptr && node->right == nullptr) {
+            ++routeCount;
+            if (!hasBest || newSum > bestCoins) {
+                hasBest = true;
+                bestCoins = newSum;
+                bestLen = depth + 1;
+                for (int i = 0; i < bestLen; ++i) {
+                    bestPath[i] = path[i];
+                }
+            }
+            return;
+        }
+
+        explore(node->left, path, depth + 1, newSum);
+        explore(node->right, path, depth + 1, newSum);
+    }
+
+public:
+    TreasureCave() : root(nullptr), routeCount(0), hasBest(false), bestCoins(0), bestLen(0) {
+        for (int i = 0; i <= 10; ++i) rooms[i] = nullptr;
+    }
+
+    ~TreasureCave() {
+        for (int i = 0; i <= 10; ++i) {
+            delete rooms[i];
+        }
+    }
+
+    void setRoomCoins(int id, int coins) {
+        if (rooms[id] == nullptr) rooms[id] = new CaveRoom(id, coins);
+        else rooms[id]->coins = coins;
+        if (id == 1) root = rooms[id];
+    }
+
+    void connectTunnel(int fromId, int toId, char side) {
+        if (rooms[fromId] == nullptr) rooms[fromId] = new CaveRoom(fromId, 0);
+        if (rooms[toId] == nullptr) rooms[toId] = new CaveRoom(toId, 0);
+        if (side == 'L' || side == 'l') rooms[fromId]->left = rooms[toId];
+        else if (side == 'R' || side == 'r') rooms[fromId]->right = rooms[toId];
+    }
+
+    void solve() {
+        int path[50];
+        explore(root, path, 0, 0);
+        cout << routeCount << " routes, Best route: ";
+        for (int i = 0; i < bestLen; ++i) {
+            cout << bestPath[i] << " ";
+        }
+        cout << "with " << bestCoins << " coins\n";
+    }
+};
+
+int main() {
+    TreasureCave cave;
+    int coinVals[11] = {0, 5, -3, 4, 6, 2, -2, 9, 3, 1, -1};
+    for (int r = 1; r <= 10; ++r) {
+        cave.setRoomCoins(r, coinVals[r]);
+    }
+
+    int u[9] = {1, 1, 2, 2, 3, 5, 6, 6, 8};
+    int v[9] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
+    char dir[9] = {'L', 'R', 'L', 'R', 'R', 'L', 'L', 'R', 'L'};
+    for (int i = 0; i < 9; ++i) {
+        cave.connectTunnel(u[i], v[i], dir[i]);
+    }
+
+    cave.solve();
+    return 0;
+}
+
+Q6..
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct RecordNode {
+    int id;
+    RecordNode* left;
+    RecordNode* right;
+
+    RecordNode(int i) : id(i), left(nullptr), right(nullptr) {}
+};
+
+class RecordChecker {
+private:
+    RecordNode* root;
+
+    RecordNode* findNode(RecordNode* node, int id) const {
+        if (node == nullptr) return nullptr;
+        if (node->id == id) return node;
+        RecordNode* l = findNode(node->left, id);
+        if (l != nullptr) return l;
+        return findNode(node->right, id);
+    }
+
+    bool checkPreOrder(RecordNode* node,
+                       bool hasMin, int minBound, int minAncestor,
+                       bool hasMax, int maxBound, int maxAncestor,
+                       int& wrongId, int& disagreeWith) const {
+        if (node == nullptr) return true;
+
+        if (hasMin && node->id <= minBound) {
+            wrongId = node->id;
+            disagreeWith = minAncestor;
+            return false;
+        }
+        if (hasMax && node->id >= maxBound) {
+            wrongId = node->id;
+            disagreeWith = maxAncestor;
+            return false;
+        }
+
+        bool leftOk = checkPreOrder(node->left,
+                                    hasMin, minBound, minAncestor,
+                                    true, node->id, node->id,
+                                    wrongId, disagreeWith);
+        if (!leftOk) return false;
+
+        return checkPreOrder(node->right,
+                             true, node->id, node->id,
+                             hasMax, maxBound, maxAncestor,
+                             wrongId, disagreeWith);
+    }
+
+    void destroyTree(RecordNode* node) {
+        if (node == nullptr) return;
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    RecordChecker() : root(nullptr) {}
+
+    ~RecordChecker() {
+        destroyTree(root);
+    }
+
+    void addEdge(int parentId, int childId, char side) {
+        if (root == nullptr) root = new RecordNode(parentId);
+        RecordNode* p = findNode(root, parentId);
+        if (p == nullptr) p = new RecordNode(parentId);
+        RecordNode* c = findNode(root, childId);
+        if (c == nullptr) c = new RecordNode(childId);
+
+        if (side == 'L' || side == 'l') p->left = c;
+        else if (side == 'R' || side == 'r') p->right = c;
+    }
+
+    void report(const string& label) const {
+        int wrongId = 0;
+        int disagreeWith = 0;
+        bool ok = checkPreOrder(root, false, 0, 0, false, 0, 0, wrongId, disagreeWith);
+        if (ok) {
+            cout << label << ": Valid.\n";
+        } else {
+            cout << label << ": Invalid, first wrong ID " << wrongId
+                 << ", it disagrees with " << disagreeWith << ".\n";
+        }
+    }
+};
+
+int main() {
+    RecordChecker t1;
+    t1.addEdge(20, 10, 'L');
+    t1.addEdge(20, 30, 'R');
+    t1.addEdge(10, 5, 'L');
+    t1.addEdge(10, 25, 'R');
+    t1.addEdge(30, 35, 'R');
+    t1.report("Tree 1");
+
+    RecordChecker t2;
+    t2.addEdge(40, 20, 'L');
+    t2.addEdge(40, 60, 'R');
+    t2.addEdge(20, 30, 'R');
+    t2.addEdge(60, 50, 'L');
+    t2.addEdge(60, 70, 'R');
+    t2.report("Tree 2");
+    return 0;
+}
+
+Q7..
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct MatchBox {
+    int id;
+    MatchBox* left;
+    MatchBox* right;
+
+    MatchBox(int i) : id(i), left(nullptr), right(nullptr) {}
+};
+
+class BracketChecker {
+private:
+    MatchBox* root;
+
+    MatchBox* findBox(MatchBox* node, int id) const {
+        if (node == nullptr) return nullptr;
+        if (node->id == id) return node;
+        MatchBox* l = findBox(node->left, id);
+        if (l != nullptr) return l;
+        return findBox(node->right, id);
+    }
+
+    bool isFull(MatchBox* node) const {
+        if (node == nullptr) return true;
+        bool hasL = (node->left != nullptr);
+        bool hasR = (node->right != nullptr);
+        if (hasL != hasR) return false;
+        return isFull(node->left) && isFull(node->right);
+    }
+
+    int countNodes(MatchBox* node) const {
+        if (node == nullptr) return 0;
+        return 1 + countNodes(node->left) + countNodes(node->right);
+    }
+
+    bool isNeat(MatchBox* node, int index, int total) const {
+        if (node == nullptr) return true;
+        if (index >= total) return false;
+        return isNeat(node->left, 2 * index + 1, total) &&
+               isNeat(node->right, 2 * index + 2, total);
+    }
+
+    void printFreePasses(MatchBox* node, int& count) const {
+        if (node == nullptr) return;
+        bool hasL = (node->left != nullptr);
+        bool hasR = (node->right != nullptr);
+        if (hasL != hasR) {
+            cout << node->id << " ";
+            ++count;
+        }
+        printFreePasses(node->left, count);
+        printFreePasses(node->right, count);
+    }
+
+    void destroyTree(MatchBox* node) {
+        if (node == nullptr) return;
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    BracketChecker() : root(nullptr) {}
+
+    ~BracketChecker() {
+        destroyTree(root);
+    }
+
+    void addMatch(int parentId, int childId, char side) {
+        if (root == nullptr) root = new MatchBox(parentId);
+        MatchBox* p = findBox(root, parentId);
+        if (p == nullptr) p = new MatchBox(parentId);
+        MatchBox* c = findBox(root, childId);
+        if (c == nullptr) c = new MatchBox(childId);
+
+        if (side == 'L' || side == 'l') p->left = c;
+        else if (side == 'R' || side == 'r') p->right = c;
+    }
+
+    void printStatus(const string& name) const {
+        int total = countNodes(root);
+        bool full = isFull(root);
+        bool neat = isNeat(root, 0, total);
+
+        cout << name << ": Full " << (full ? "Yes" : "No")
+             << ", Neat " << (neat ? "Yes" : "No")
+             << ", free pass ";
+
+        int fpCount = 0;
+        printFreePasses(root, fpCount);
+        if (fpCount == 0) {
+            cout << "None";
+        }
+        cout << "\n";
+    }
+};
+
+int main() {
+    BracketChecker b;
+    b.addMatch(1, 2, 'L');
+    b.addMatch(1, 3, 'R');
+    b.addMatch(2, 4, 'L');
+    b.addMatch(2, 5, 'R');
+    b.addMatch(3, 6, 'L');
+    b.printStatus("B");
+
+    BracketChecker c;
+    c.addMatch(1, 2, 'L');
+    c.addMatch(1, 3, 'R');
+    c.addMatch(3, 6, 'L');
+    c.addMatch(3, 7, 'R');
+    c.printStatus("C");
+
+    BracketChecker d;
+    d.addMatch(1, 2, 'L');
+    d.addMatch(1, 3, 'R');
+    d.addMatch(2, 4, 'L');
+    d.addMatch(2, 5, 'R');
+    d.addMatch(3, 7, 'R');
+    d.printStatus("D");
+    return 0;
+}
+
+Q8...
+
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct CustNode {
+    int id;
+    CustNode* left;
+    CustNode* right;
+
+    CustNode(int i) : id(i), left(nullptr), right(nullptr) {}
+};
+
+class BranchTree {
+private:
+    CustNode* root;
+
+    CustNode* insertNode(CustNode* node, int id) {
+        if (node == nullptr) return new CustNode(id);
+        if (id < node->id) node->left = insertNode(node->left, id);
+        else if (id > node->id) node->right = insertNode(node->right, id);
+        return node;
+    }
+
+    bool contains(CustNode* node, int id) const {
+        CustNode* curr = node;
+        while (curr != nullptr) {
+            if (id == curr->id) return true;
+            if (id < curr->id) curr = curr->left;
+            else curr = curr->right;
+        }
+        return false;
+    }
+
+    void collectBoth(CustNode* a, CustNode* bRoot) const {
+        if (a == nullptr) return;
+        collectBoth(a->left, bRoot);
+        if (contains(bRoot, a->id)) {
+            cout << a->id << " ";
+        }
+        collectBoth(a->right, bRoot);
+    }
+
+    void collectOnlyFirst(CustNode* first, CustNode* secondRoot) const {
+        if (first == nullptr) return;
+        collectOnlyFirst(first->left, secondRoot);
+        if (!contains(secondRoot, first->id)) {
+            cout << first->id << " ";
+        }
+        collectOnlyFirst(first->right, secondRoot);
+    }
+
+    int height(CustNode* node) const {
+        if (node == nullptr) return -1;
+        int l = height(node->left);
+        int r = height(node->right);
+        return 1 + (l > r ? l : r);
+    }
+
+    bool sameShape(CustNode* a, CustNode* b) const {
+        if (a == nullptr && b == nullptr) return true;
+        if (a == nullptr || b == nullptr) return false;
+        return sameShape(a->left, b->left) && sameShape(a->right, b->right);
+    }
+
+    void destroyTree(CustNode* node) {
+        if (node == nullptr) return;
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    BranchTree() : root(nullptr) {}
+
+    ~BranchTree() {
+        destroyTree(root);
+    }
+
+    void insertId(int id) {
+        root = insertNode(root, id);
+    }
+
+    static void compareBranches(const BranchTree& branchA, const BranchTree& branchB) {
+        cout << "Both: ";
+        branchA.collectBoth(branchA.root, branchB.root);
+        cout << "\n";
+
+        cout << "Only A: ";
+        branchA.collectOnlyFirst(branchA.root, branchB.root);
+        cout << "\n";
+
+        cout << "Only B: ";
+        branchB.collectOnlyFirst(branchB.root, branchA.root);
+        cout << "\n";
+
+        cout << "Height A is " << branchA.height(branchA.root)
+             << ", height B is " << branchB.height(branchB.root) << "\n";
+
+        cout << "Same shape: " << (branchA.sameShape(branchA.root, branchB.root) ? "Yes" : "No") << "\n";
+    }
+};
+
+int main() {
+    BranchTree branchA;
+    BranchTree branchB;
+    int aIds[7] = {40, 20, 60, 10, 30, 50, 70};
+    int bIds[7] = {30, 20, 55, 10, 40, 60, 75};
+
+    for (int i = 0; i < 7; ++i) {
+        branchA.insertId(aIds[i]);
+        branchB.insertId(bIds[i]);
+    }
+
+    BranchTree::compareBranches(branchA, branchB);
+    return 0;
+}
+
+Q9..
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct SaleNode {
+    int amount;
+    SaleNode* left;
+    SaleNode* right;
+
+    SaleNode(int a) : amount(a), left(nullptr), right(nullptr) {}
+};
+
+class SalesTree {
+private:
+    SaleNode* root;
+    int totalNodes;
+
+    SaleNode* insertNode(SaleNode* node, int amount) {
+        if (node == nullptr) {
+            ++totalNodes;
+            return new SaleNode(amount);
+        }
+        if (amount < node->amount) node->left = insertNode(node->left, amount);
+        else if (amount > node->amount) node->right = insertNode(node->right, amount);
+        return node;
+    }
+
+    void queryRange(SaleNode* node, int low, int high,
+                    int matches[], int& matchCount, int& lookedAt) const {
+        if (node == nullptr) return;
+        ++lookedAt;
+
+        if (node->amount > low) {
+            queryRange(node->left, low, high, matches, matchCount, lookedAt);
+        }
+        if (node->amount >= low && node->amount <= high) {
+            matches[matchCount++] = node->amount;
+        }
+        if (node->amount < high) {
+            queryRange(node->right, low, high, matches, matchCount, lookedAt);
+        }
+    }
+
+    void destroyTree(SaleNode* node) {
+        if (node == nullptr) return;
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    SalesTree() : root(nullptr), totalNodes(0) {}
+
+    ~SalesTree() {
+        destroyTree(root);
+    }
+
+    void insertSale(int amount) {
+        root = insertNode(root, amount);
+    }
+
+    void printRangeReport(int low, int high) const {
+        int matches[100];
+        int matchCount = 0;
+        int lookedAt = 0;
+
+        queryRange(root, low, high, matches, matchCount, lookedAt);
+
+        cout << "For range " << low << " to " << high << ": ";
+        if (matchCount == 0) {
+            cout << "no amounts";
+        } else {
+            for (int i = 0; i < matchCount; ++i) {
+                cout << matches[i] << " ";
+            }
+        }
+        cout << ", count " << matchCount
+             << ", looked at " << lookedAt << " of " << totalNodes << " nodes.\n";
+    }
+};
+
+int main() {
+    SalesTree sales;
+    int amounts[12] = {500, 300, 800, 200, 400, 700, 900, 100, 250, 350, 450, 600};
+    for (int i = 0; i < 12; ++i) {
+        sales.insertSale(amounts[i]);
+    }
+
+    sales.printRangeReport(350, 700);
+    sales.printRangeReport(610, 650);
+    return 0;
+}
+
+Q10..
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+struct BossNode {
+    int id;
+    BossNode* left;
+    BossNode* right;
+
+    BossNode(int i) : id(i), left(nullptr), right(nullptr) {}
+};
+
+class HierarchyTree {
+private:
+    BossNode* root;
+
+    BossNode* insertNode(BossNode* node, int id) {
+        if (node == nullptr) return new BossNode(id);
+        if (id < node->id) node->left = insertNode(node->left, id);
+        else if (id > node->id) node->right = insertNode(node->right, id);
+        return node;
+    }
+
+    bool exists(int id) const {
+        BossNode* curr = root;
+        while (curr != nullptr) {
+            if (id == curr->id) return true;
+            if (id < curr->id) curr = curr->left;
+            else curr = curr->right;
+        }
+        return false;
+    }
+
+    BossNode* findLca(int a, int b) const {
+        BossNode* curr = root;
+        while (curr != nullptr) {
+            if (a < curr->id && b < curr->id) {
+                curr = curr->left;
+            } else if (a > curr->id && b > curr->id) {
+                curr = curr->right;
+            } else {
+                return curr;
+            }
+        }
+        return nullptr;
+    }
+
+    int stepsFrom(BossNode* start, int target) const {
+        int steps = 0;
+        BossNode* curr = start;
+        while (curr != nullptr && curr->id != target) {
+            if (target < curr->id) curr = curr->left;
+            else curr = curr->right;
+            ++steps;
+        }
+        return steps;
+    }
+
+    void destroyTree(BossNode* node) {
+        if (node == nullptr) return;
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    HierarchyTree() : root(nullptr) {}
+
+    ~HierarchyTree() {
+        destroyTree(root);
+    }
+
+    void insertEmployee(int id) {
+        root = insertNode(root, id);
+    }
+
+    void queryPair(int a, int b) const {
+        cout << "(" << a << ", " << b << "): ";
+        if (!exists(a) || !exists(b)) {
+            cout << "Employee not found\n";
+            return;
+        }
+        BossNode* boss = findLca(a, b);
+        int dist = stepsFrom(boss, a) + stepsFrom(boss, b);
+        cout << "boss " << boss->id << ", distance " << dist << "\n";
+    }
+};
+
+int main() {
+    HierarchyTree company;
+    int ids[9] = {50, 30, 70, 20, 40, 60, 80, 35, 45};
+    for (int i = 0; i < 9; ++i) {
+        company.insertEmployee(ids[i]);
+    }
+
+    company.queryPair(35, 45);
+    company.queryPair(20, 60);
+    company.queryPair(30, 35);
+    company.queryPair(35, 99);
+    return 0;
+}
